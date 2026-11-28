@@ -1,0 +1,68 @@
+import React, { useState } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+
+import AppNavbar from './components/AppNavbar.js';
+import HomePage from './components/HomePage.js';
+import About from './components/About.js';
+import Services from './components/Services.js';
+import Contact from './components/Contact.js';
+import Login from './components/Login.js';
+import Register from './components/Register.js';
+import Dashboard from './components/Dashboard.js';
+import Footer from './components/Footer.js';
+import BlogPost from './components/BlogPost.js';
+import AdminPost from './components/AdminPost.js';
+
+
+function getSessionUser() {
+  const user = sessionStorage.getItem("user");
+  return user ? JSON.parse(user) : null;
+}
+
+function PrivateRoute({ children }) {
+  const user = getSessionUser();
+  if (!user) return <Navigate to="/login" replace />;
+  return children;
+}
+
+export default function App() {
+  const [currentUser, setCurrentUser] = useState(getSessionUser());
+
+  function handleLogin(userData) {
+    sessionStorage.setItem("user", JSON.stringify(userData));
+    setCurrentUser(userData);
+  }
+
+  return (
+    <div className="d-flex flex-column min-vh-100">
+      <AppNavbar currentUser={currentUser} setCurrentUser={setCurrentUser} />
+
+      <Routes>
+        {/* PUBLIC PAGES */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/contact" element={<Contact />} />
+
+        
+        <Route path="/login" element={<Login onLogin={handleLogin} />} />
+        <Route path="/register" element={<Register />} />
+
+      
+        <Route path="/home" element={<PrivateRoute><HomePage /></PrivateRoute>} />
+
+        
+        <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+        <Route path="/admin/post" element={<PrivateRoute><AdminPost /></PrivateRoute>} />
+
+        
+        <Route path="/post/:id" element={<BlogPost />} />
+
+        
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+
+      <Footer />
+    </div>
+  );
+}

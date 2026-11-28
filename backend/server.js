@@ -3,37 +3,46 @@ import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
-import fs from "fs";
 import { fileURLToPath } from "url";
-import authRoutes from "./authRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.join(__dirname, ".env") });
 
-const envPath = path.join(__dirname, ".env");
-console.log("Checking .env at:", envPath);
-console.log("Exists?", fs.existsSync(envPath));
-
-
-dotenv.config({ path: envPath });
-
-
-console.log("Loaded MONGO_URI =", process.env.MONGO_URI ? "[OK]" : "undefined");
-console.log("Loaded PORT =", process.env.PORT);
+import authRoutes from "./authRoutes.js";
+import blogRoutes from "./blogRoutes.js";
+import commentRoutes from "./commentRoutes.js";
 
 const app = express();
-app.use(cors());
-app.use(express.json());
-app.use("/api/auth", authRoutes);
 
+app.use(cors({
+  origin: ["http://localhost:5173", "http://localhost:3000"],
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  credentials: true,
+}));
+
+app.use(express.json());
+
+app.get("/", (req, res) => res.send("API is running..."));
+app.use("/api/auth", authRoutes);
+app.use("/api/blog", blogRoutes);
+app.use("/api/comments", commentRoutes);
+
+const MONGO_URI = process.env.MONGO_URI;
+
+if (!MONGO_URI) {
+  console.error("Fatal: MONGO_URI is not defined.");
+  process.exit(1);
+}
 
 mongoose
-  .connect(process.env.MONGO_URI)
+  .connect(MONGO_URI)
   .then(() => {
-    console.log("MongoDB Connected ✔");
-    const port = process.env.PORT || 5000;
-    app.listen(port, () => console.log(`Server running on port ${port}`));
+    console.log("MongoDB connected successfully to Atlas!");
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
   })
   .catch((err) => {
-    console.error("MongoDB Connection Error:", err.message);
+    console.error("MongoDB connection failed during startup:", err.message);
+    process.exit(1);
   });

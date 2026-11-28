@@ -3,35 +3,67 @@ import User from "./userModel.js";
 
 const router = express.Router();
 
-
 router.post("/register", async (req, res) => {
-  const { username, email, password } = req.body;
-  if (!username || !email || !password) return res.status(400).json({ message: "All fields are required" });
-
   try {
-    const exists = await User.findOne({ email });
-    if (exists) return res.status(400).json({ message: "Email already registered" });
+    const { username, email, password, role } = req.body;
 
-    const newUser = new User({ username, email, password });
+    if (!username || !email || !password) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedPassword = password.trim();
+
+    const exists = await User.findOne({ email: normalizedEmail });
+    if (exists) {
+      return res.status(409).json({ message: "Email already registered" });
+    }
+
+    const userRole = role || "user";
+
+    const newUser = new User({
+      username: username.trim(),
+      email: normalizedEmail,
+      password: trimmedPassword,
+      role: userRole
+    });
+
     await newUser.save();
-    res.status(201).json({ message: "User registered successfully" });
+
+    res.status(201).json({ message: `User registered successfully as ${userRole}` });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: "Registration failed", details: err.message });
   }
 });
 
-
 router.post("/login", async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) return res.status(400).json({ message: "Email and password required" });
-
   try {
-    const user = await User.findOne({ email });
-    if (!user || user.password !== password) return res.status(400).json({ message: "Invalid credentials" });
+    const { email, password } = req.body;
 
-    res.status(200).json({ message: "Login successful", user: { id: user._id, username: user.username, email: user.email } });
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password required" });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedPassword = password.trim();
+
+    const user = await User.findOne({ email: normalizedEmail });
+
+    if (!user || user.password !== trimmedPassword) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+
+    res.status(200).json({
+      message: "Login successful",
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        role: user.role
+      }
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: "Login failed", details: err.message });
   }
 });
 
