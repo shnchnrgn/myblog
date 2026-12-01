@@ -1,62 +1,75 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+
+const API_URL = "http://localhost:5000";
+
+function PostCard({ post }) {
+  const preview =
+    post.content && post.content.length > 120
+      ? post.content.slice(0, 120) + "..."
+      : post.content;
+
+  return (
+    <div className="col-md-4 mb-4">
+      <div className="card shadow-sm h-100">
+        <div className="card-body d-flex flex-column">
+          <h5 className="card-title">{post.title}</h5>
+          <p className="card-text text-muted small">
+            By {post.author || "Anonymous"}
+          </p>
+          <p className="card-text">{preview}</p>
+          <Link
+            to={`/posts/${post._id}`}
+            className="btn btn-outline-primary btn-sm mt-auto"
+          >
+            Read More
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch(`${API_URL}/api/blog`)
+      .then((res) => res.json())
+      .then((data) => setPosts(Array.isArray(data) ? data : []))
+      .catch(() => setError("Cannot load posts. Is the backend running?"))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div className="container mt-5">
+      {/* Hero Section */}
       <div className="text-center mb-5">
         <h1 className="display-4 fw-bold">Welcome to My Blog</h1>
         <p className="lead text-muted">
           Discover insights, stories, and tutorials crafted to inspire and inform.
         </p>
-        <button className="btn btn-primary btn-lg mt-3">Explore Posts</button>
       </div>
 
       <hr className="mb-5" />
 
-      <div className="row text-center">
-        <div className="col-md-4 mb-4">
-          <div className="card shadow-sm h-100">
-            <div className="card-body">
-              <i className="bi bi-journal-text display-4 text-primary mb-3"></i>
-              <h4 className="card-title">Latest Posts</h4>
-              <p className="card-text">
-                Stay updated with the newest articles and trending topics.
-              </p>
-              <a href="#latest" className="btn btn-outline-primary btn-sm">Read More</a>
-            </div>
-          </div>
-        </div>
+      <h3 className="mb-4">Latest Posts</h3>
 
-        <div className="col-md-4 mb-4">
-          <div className="card shadow-sm h-100">
-            <div className="card-body">
-              <i className="bi bi-cpu display-4 text-success mb-3"></i>
-              <h4 className="card-title">Technology</h4>
-              <p className="card-text">
-                Explore programming tutorials, coding tips, and tech innovations.
-              </p>
-              <a href="#tech" className="btn btn-outline-success btn-sm">Read More</a>
-            </div>
-          </div>
-        </div>
+      {loading && <p>Loading posts...</p>}
+      {error && <div className="alert alert-warning">{error}</div>}
 
-        <div className="col-md-4 mb-4">
-          <div className="card shadow-sm h-100">
-            <div className="card-body">
-              <i className="bi bi-people display-4 text-warning mb-3"></i>
-              <h4 className="card-title">Personal Stories</h4>
-              <p className="card-text">
-                Dive into life lessons, experiences, and meaningful reflections.
-              </p>
-              <a href="#stories" className="btn btn-outline-warning btn-sm">Read More</a>
-            </div>
-          </div>
-        </div>
-      </div>
+      {!loading && !error && posts.length === 0 && (
+        <p className="text-muted">
+          No posts yet. Log in as admin and create one from the dashboard.
+        </p>
+      )}
 
-      <div className="text-center mt-5">
-        <h5 className="fw-light">Want to stay updated?</h5>
-        <button className="btn btn-dark mt-2">Subscribe to Newsletter</button>
+      <div className="row">
+        {posts.map((post) => (
+          <PostCard key={post._id} post={post} />
+        ))}
       </div>
     </div>
   );

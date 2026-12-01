@@ -10,7 +10,7 @@ import Login from './components/Login.jsx';
 import Register from './components/Register.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import Footer from './components/Footer.jsx';
-import BlogPost from './components/BlogPost.jsx';
+import SinglePostView from './components/SinglePostView.jsx';
 import AdminPost from './components/AdminPost.jsx';
 
 function getSessionUser() {
@@ -49,7 +49,7 @@ export default function App() {
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/admin/post" element={<PrivateRoute><AdminPost /></PrivateRoute>} />
 
-        <Route path="/post/:id" element={<BlogPost />} />
+        <Route path="/posts/:id" element={<SinglePostView />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

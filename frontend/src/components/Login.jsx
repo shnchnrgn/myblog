@@ -1,24 +1,24 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const Login = ({ onLogin }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
+const API_URL = "http://localhost:5000";
+
+export default function Login({ onLogin }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-const API_URL = "http://localhost:5000/api/auth/login";
-
   const handleLogin = async (e) => {
     e.preventDefault();
-    setMessage('');
+    setMessage("");
     setLoading(true);
 
     try {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password: password.trim() }),
       });
 
@@ -26,27 +26,33 @@ const API_URL = "http://localhost:5000/api/auth/login";
 
       if (response.ok) {
         const userData = data.user;
-        sessionStorage.setItem('user', JSON.stringify(userData));
+
+        sessionStorage.setItem("user", JSON.stringify(userData));
+        sessionStorage.setItem("token", data.token);
+
         if (onLogin) onLogin(userData);
 
-        if (userData.role === 'admin') navigate('/dashboard');
-        else navigate('/home');
+        if (userData.role === "admin") navigate("/dashboard");
+        else navigate("/home");
       } else {
-        setMessage(data.message || 'Login failed.');
+        setMessage(data.message || "Login failed.");
       }
     } catch (err) {
       console.error(err);
-      setMessage('Cannot connect to server.');
+      setMessage("Cannot connect to server.");
     } finally {
       setLoading(false);
     }
   };
 
-  const alertClass = message.includes('failed') || message.includes('Cannot') ? 'alert-danger' : 'alert-success';
+  const alertClass =
+    message.includes("failed") || message.includes("Cannot")
+      ? "alert-danger"
+      : "alert-success";
 
   return (
     <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
-      <div className="card p-4 shadow-lg" style={{ maxWidth: '400px', width: '100%' }}>
+      <div className="card p-4 shadow-lg" style={{ maxWidth: "400px", width: "100%" }}>
         <h2 className="h3 text-center text-success mb-4 fw-bold">User Login</h2>
 
         {message && <div className={`alert ${alertClass} rounded`} role="alert">{message}</div>}
@@ -64,14 +70,11 @@ const API_URL = "http://localhost:5000/api/auth/login";
           </div>
           <div className="d-grid mt-4">
             <button type="submit" className="btn btn-success fw-bold" disabled={loading}>
-              {loading ? 'Logging in...' : 'Log In'}
+              {loading ? "Logging in..." : "Log In"}
             </button>
           </div>
         </form>
       </div>
     </div>
   );
-};
-
-export default Login;
-
+}
