@@ -8,13 +8,15 @@ import Services from './components/Services.jsx';
 import Contact from './components/Contact.jsx';
 import Login from './components/Login.jsx';
 import Register from './components/Register.jsx';
-import Dashboard from './components/Dashboard.jsx';
+import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import CreatePostPage from './pages/admin/CreatePostPage.jsx';
+import AdminPostList from './pages/admin/AdminPostList.jsx';
+import AdminPostEdit from './pages/admin/AdminPostEdit.jsx';
 import Footer from './components/Footer.jsx';
 import SinglePostView from './components/SinglePostView.jsx';
-import AdminPost from './components/AdminPost.jsx';
 
 function getSessionUser() {
-  const user = sessionStorage.getItem("user");
+  const user = sessionStorage.getItem('user');
   return user ? JSON.parse(user) : null;
 }
 
@@ -28,7 +30,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(getSessionUser());
 
   function handleLogin(userData) {
-    sessionStorage.setItem("user", JSON.stringify(userData));
+    sessionStorage.setItem('user', JSON.stringify(userData));
     setCurrentUser(userData);
   }
 
@@ -46,8 +48,11 @@ export default function App() {
         <Route path="/register" element={<Register />} />
 
         <Route path="/home" element={<PrivateRoute><HomePage /></PrivateRoute>} />
-        <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
-        <Route path="/admin/post" element={<PrivateRoute><AdminPost /></PrivateRoute>} />
+        <Route path="/dashboard" element={<PrivateRoute><AdminDashboard /></PrivateRoute>} />
+        <Route path="/admin/create" element={<PrivateRoute><CreatePostPage /></PrivateRoute>} />
+        <Route path="/admin/post" element={<PrivateRoute><AdminPostList /></PrivateRoute>} />
+        <Route path="/admin/posts" element={<PrivateRoute><AdminPostList /></PrivateRoute>} />
+        <Route path="/admin/edit/:id" element={<PrivateRoute><AdminPostEdit /></PrivateRoute>} />
 
         <Route path="/posts/:id" element={<SinglePostView />} />
 
